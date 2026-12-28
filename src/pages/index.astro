@@ -1,26 +1,299 @@
 ---
-import Layout from "@layouts/Layout.astro";
-import Portfolio from "@sections/Portfolio.astro";
-import Home from "@sections/Home.astro";
-import ResumeBtn from "@components/ResumeBtn";
-import ArrowDown from "@components/ArrowDown";
-import AkwardPortfolio from "@sections/AkwardPortfolio.astro";
-import LenisScroll from "@components/LenisScroll";
+import '../styles/global.css';
+import projects from '../../content/projectList.json';
+import { jobs, stats, links, UPTIME_START } from '../data/jobs';
+
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const ym = (y: number, m: number) => `${y}-${String(m + 1).padStart(2, '0')}`;
+
+// One bar per month from UPTIME_START to the month of the build.
+const now = new Date();
+const nowYm = ym(now.getFullYear(), now.getMonth());
+const [startYear] = UPTIME_START.split('-').map(Number);
+const months: { label: string; job?: (typeof jobs)[number] }[] = [];
+for (let y = startYear, m = 0; ym(y, m) <= nowYm; m === 11 ? (y++, (m = 0)) : m++) {
+  const key = ym(y, m);
+  // jobs are newest first, so a month shared by two jobs goes to the newer one.
+  const job = jobs.find((j) => key >= j.from && key <= (j.to ?? nowYm));
+  months.push({ label: `${MON[m]} ${y}`, job });
+}
+const employed = months.filter((m) => m.job).length;
+const uptime = ((employed / months.length) * 100).toFixed(1);
+const baseTip = `${uptime}% uptime. The downtime was a degree.`;
+const years = [...new Set(months.map((m) => m.label.slice(4)))];
+const current = jobs[0];
+
+const title = 'Julian Mena — status: still employed';
+const description =
+  'Julian Mena, full stack developer in Málaga. Rust, TypeScript and Svelte at real companies, presented as a status page.';
 ---
 
-<Layout title="Julian | Software Developer">
-  <main id="main-scroll" class="overflow-y-scroll h-screen">
-    <Home />
-    <Portfolio />
-    <!-- <AkwardPortfolio /> -->
-    <!-- <ResumeBtn client:load /> -->
-    <ArrowDown client:load />
-    <LenisScroll client:load />
-  </main>
-</Layout>
-<style>
-  main {
-    margin: 0;
-    padding: 0;
-  }
-</style>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.site} />
+    <link rel="canonical" href={Astro.site} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      // Intro: the page is complete without JS. With JS it shows "Checking…" for a moment first.
+      (function () {
+        var el = document.documentElement;
+        el.classList.add('js');
+        var reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+        setTimeout(function () { el.classList.add('ready'); }, reduce ? 0 : 900);
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <nav>
+        <b>julian mena <i>/ status</i></b>
+        <a class="btn mono" href={links.email}>Subscribe to updates (hire me)</a>
+      </nav>
+
+      <header>
+        <div class="banner">
+          <span class="dot"></span>
+          <h1>
+            <span class="checking" aria-hidden="true">Checking…</span>
+            <span class="final">Still employed.</span>
+          </h1>
+        </div>
+        <p class="sub mono">
+          <span class="checking" aria-hidden="true">pinging Málaga…</span>
+          <span class="final">Last checked: just now · next check: after the next model release</span>
+        </p>
+      </header>
+
+      <main>
+        <section class="card" style="--i:0">
+          <div class="who">
+            <div><span class="mono">service</span><b>Full stack developer</b></div>
+            <div><span class="mono">region</span><b>eu-south · Málaga</b></div>
+            <div><span class="mono">runtime</span><b>Rust · TS · Svelte</b></div>
+            <div><span class="mono">origin</span><b>Economist, migrated</b></div>
+          </div>
+        </section>
+
+        <section class="card" style="--i:1">
+          <h2>
+            Employment uptime
+            <small>{months[0].label} → {months.at(-1)!.label} · click a month or a job</small>
+          </h2>
+          <div class="up">
+            <div class="bars" id="bars" aria-hidden="true">
+              {
+                months.map((m) => (
+                  <i
+                    class:list={[m.job ? '' : 'idle', m.job?.id === current.id && 'sel']}
+                    style={m.job && `background:${m.job.color}`}
+                    data-job={m.job?.id}
+                    data-tip={`${m.label} · ${m.job ? m.job.name : 'Scheduled maintenance (finishing a degree)'}`}
+                  />
+                ))
+              }
+            </div>
+            <div class="axis mono" aria-hidden="true">
+              {years.map((y) => <span>{y}</span>)}
+              <span>now</span>
+            </div>
+            <div class="tip mono" id="tip" data-base={baseTip}>{baseTip}</div>
+          </div>
+
+          <div class="tabs" id="tabs" role="tablist" aria-label="Jobs">
+            {
+              jobs.map((j) => (
+                <button
+                  role="tab"
+                  id={`tab-${j.id}`}
+                  aria-controls={`panel-${j.id}`}
+                  aria-selected={j.id === current.id ? 'true' : 'false'}
+                  data-job={j.id}
+                >
+                  <b>
+                    <u style={`background:${j.color}`} />
+                    {j.name}
+                  </b>
+                  <span class="mono">{j.short}</span>
+                </button>
+              ))
+            }
+          </div>
+
+          {
+            jobs.map((j) => (
+              <div
+                class="panel"
+                role="tabpanel"
+                id={`panel-${j.id}`}
+                aria-labelledby={`tab-${j.id}`}
+                style={`--job:${j.color}`}
+                hidden={j.id !== current.id}
+              >
+                <h3>
+                  {j.name} — {j.role}
+                </h3>
+                <time class="mono">{j.when}</time>
+                <p class="intro">{j.intro}</p>
+                {j.built.length > 0 && (
+                  <div class="svc">
+                    {j.built.map((s) => (
+                      <div>
+                        <b>{s.name}</b>
+                        <em>{s.tag}</em>
+                        <span>{s.text}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div class="lines">
+                  {j.lines.map((l) => (
+                    <p>
+                      <b>{l.tag}</b>
+                      <span>{l.text}</span>
+                    </p>
+                  ))}
+                </div>
+              </div>
+            ))
+          }
+
+          <div class="before">
+            <b>Pre-2023</b>
+            <span>
+              BSc Economics and MSc Economic Analysis (Universidad de Málaga), then banking, accounting, EY and market
+              analysis. I have seen what Excel can do. I chose compilers.
+            </span>
+          </div>
+        </section>
+
+        <div class="two">
+          <section class="card" style="--i:2">
+            <h2>Components</h2>
+            <div class="row">
+              <span>Shipping to production<small>real companies, real users, real tickets</small></span>
+              <span class="pill">Operational</span>
+            </div>
+            <div class="row">
+              <span>AI-assisted development<small>token consumption within “concerning” thresholds</small></span>
+              <span class="pill">Operational</span>
+            </div>
+            <div class="row">
+              <span>Estimating how long things take<small>known issue since 2023, no fix planned</small></span>
+              <span class="pill warn">Degraded</span>
+            </div>
+            <div class="row">
+              <span>Typing every line by hand<small>end of life, see <a href="#legacy">legacy systems</a></small></span>
+              <span class="pill dep">Deprecated</span>
+            </div>
+            <div class="row">
+              <span>Career in economics<small>decommissioned 2022, no data loss</small></span>
+              <span class="pill dep">Deprecated</span>
+            </div>
+          </section>
+
+          <section class="card" style="--i:3">
+            <h2>Live metrics <small>this visit</small></h2>
+            <div class="metric">
+              <span class="mono">tokens burnt while you read this</span>
+              <b id="tok">0</b>
+              <div class="spark" id="spark" aria-hidden="true">{Array.from({ length: 30 }, () => <i />)}</div>
+            </div>
+            <div class="metric">
+              <span class="mono">commits co-authored by Claude</span>
+              <b>
+                {stats.claudeCommits}
+                <span class="mono">of {stats.totalCommits} · since {stats.claudeSince}</span>
+              </b>
+            </div>
+            <div class="metric">
+              <span class="mono">commits containing “fix”</span>
+              <b>
+                {stats.fixCommits}
+                <span class="mono">some of them fixing the {stats.claudeCommits}</span>
+              </b>
+            </div>
+          </section>
+        </div>
+
+        <section class="card" id="legacy" style="--i:4">
+          <h2>Legacy systems <small>pre-AI · 2022–2023 · hand-typed</small></h2>
+          <p class="legacy-note">
+            Personal projects from when I was learning, typed by hand. Built to learn. Objective met. No further
+            maintenance planned.
+          </p>
+          <div class="grid">
+            {
+              projects.map((p) => (
+                <div class="proj">
+                  <img src={p.picture} alt={`Screenshot of ${p.name}`} loading="lazy" width="320" height="200" />
+                  <b>{p.name}</b>
+                  <div class="mono">{p.technologies.slice(0, 3).join(' · ')}</div>
+                  <div class="links mono">
+                    <a href={p.links[0]}>repo</a>
+                    {p.links[1] && <a href={p.links[1]}>demo</a>}
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </section>
+      </main>
+
+      <footer class="mono">
+        Powered by coffee and a large language model ·
+        <a href={links.email}>email</a> ·
+        <a href={links.github}>github</a> ·
+        <a href={links.linkedin}>linkedin</a>
+      </footer>
+    </div>
+
+    <script>
+      const bars = document.getElementById('bars')!;
+      const tip = document.getElementById('tip')!;
+      const tabs = [...document.querySelectorAll<HTMLButtonElement>('#tabs button')];
+      const panels = [...document.querySelectorAll<HTMLElement>('.panel')];
+      const months = [...bars.children] as HTMLElement[];
+
+      function select(job: string) {
+        months.forEach((b) => b.classList.toggle('sel', b.dataset.job === job));
+        tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.job === job)));
+        panels.forEach((p) => (p.hidden = p.id !== `panel-${job}`));
+      }
+
+      tabs.forEach((t) => t.addEventListener('click', () => select(t.dataset.job!)));
+      months.forEach((b) => {
+        b.addEventListener('mouseenter', () => (tip.textContent = b.dataset.tip!));
+        b.addEventListener('click', () => b.dataset.job && select(b.dataset.job));
+      });
+      bars.addEventListener('mouseleave', () => (tip.textContent = tip.dataset.base!));
+
+      // The joke meter: a number that only goes up.
+      const tok = document.getElementById('tok')!;
+      const spark = document.getElementById('spark')!;
+      let total = 0;
+      setInterval(() => {
+        const burnt = Math.floor(200 + Math.random() * 4000);
+        total += burnt;
+        tok.textContent = total.toLocaleString('en');
+        const bar = spark.firstElementChild as HTMLElement;
+        spark.append(bar);
+        bar.style.height = `${8 + burnt / 46}%`;
+      }, 350);
+    </script>
+  </body>
+</html>
