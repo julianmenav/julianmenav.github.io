@@ -92,7 +92,7 @@ const description =
         <section class="card" style="--i:1">
           <h2>
             Employment uptime
-            <small>{months[0].label} → {months.at(-1)!.label} · click a month or a job</small>
+            <small>{months[0].label} → {months.at(-1)!.label} · pick a job, then open its details</small>
           </h2>
           <div class="up">
             <div class="bars" id="bars" aria-hidden="true">
@@ -149,25 +149,34 @@ const description =
                 </h3>
                 <time class="mono">{j.when}</time>
                 <p class="intro">{j.intro}</p>
-                {j.built.length > 0 && (
-                  <div class="svc">
-                    {j.built.map((s) => (
-                      <div>
-                        <b>{s.name}</b>
-                        <em>{s.tag}</em>
-                        <span>{s.text}</span>
+                <details class="more">
+                  <summary>
+                    <span class="mono lab">{j.built.length > 0 ? 'What I built' : 'Details'}</span>
+                    <span class="teaser">{j.teaser}</span>
+                    <span class="mono tog" aria-hidden="true" />
+                  </summary>
+                  <div class="more-body">
+                    {j.built.length > 0 && (
+                      <div class="svc">
+                        {j.built.map((s) => (
+                          <div>
+                            <b>{s.name}</b>
+                            <em>{s.tag}</em>
+                            <span>{s.text}</span>
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    )}
+                    <div class="lines">
+                      {j.lines.map((l) => (
+                        <p>
+                          <b>{l.tag}</b>
+                          <span>{l.text}</span>
+                        </p>
+                      ))}
+                    </div>
                   </div>
-                )}
-                <div class="lines">
-                  {j.lines.map((l) => (
-                    <p>
-                      <b>{l.tag}</b>
-                      <span>{l.text}</span>
-                    </p>
-                  ))}
-                </div>
+                </details>
               </div>
             ))
           }

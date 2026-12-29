@@ -10,6 +10,8 @@ export type Job = {
   when: string;
   color: string;
   intro: string;
+  /** One line shown on the closed details bar. */
+  teaser: string;
   built: { name: string; tag: string; text: string }[];
   lines: { tag: string; text: string }[];
 };
@@ -30,6 +32,7 @@ export const jobs: Job[] = [
     color: 'var(--c3)',
     intro:
       'Full stack developer on a ferry-ticket marketplace: Rust microservices, around 19 ferry-operator integrations, Kubernetes. Anything that touches money tends to end up on my desk.',
+    teaser: 'Invoicing · Ticket delivery · Agencies platform · Backoffice · Payments · Discount engine · Kotlin → Rust migration',
     built: [
       {
         name: 'Invoicing',
@@ -83,6 +86,7 @@ export const jobs: Job[] = [
     when: 'Sep 2023 → Aug 2024 · Córdoba · client software',
     color: 'var(--c2)',
     intro: 'Sole developer on a large project for a company with establishments across Spain.',
+    teaser: 'Solo ownership · calls with the client’s leadership · deadlines',
     built: [],
     lines: [
       { tag: 'Resolved', text: 'Owned the project end to end, alone: requirements, architecture, delivery.' },
@@ -103,6 +107,7 @@ export const jobs: Job[] = [
     when: 'Mar → Jun 2023 · Cologne, Germany · internship at the University Hospital',
     color: 'var(--c1)',
     intro: 'Designed and built a web application for biomedical researchers, working in English.',
+    teaser: 'Flask, React, NoSQL · one known issue',
     built: [],
     lines: [
       { tag: 'Resolved', text: 'Python and Flask backend, React frontend, NoSQL database.' },
